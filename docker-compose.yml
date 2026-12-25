@@ -1,0 +1,27 @@
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    environment: {LOG_FILE: /logs/app.log}
+    volumes: ["logs:/logs"]
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    ports: ["9090:9090"]
+    volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+  loki:
+    image: grafana/loki:3.3.2
+    ports: ["3100:3100"]
+  alloy:
+    image: grafana/alloy:v1.5.1
+    command: run /etc/alloy/config.alloy
+    volumes:
+      - ./logging/config.alloy:/etc/alloy/config.alloy:ro
+      - logs:/logs:ro
+  grafana:
+    image: grafana/grafana:11.4.0
+    ports: ["3000:3000"]
+    volumes:
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+volumes:
+  logs:
